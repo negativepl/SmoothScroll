@@ -73,17 +73,28 @@ struct Settings {
         set { defaults.set(newValue, forKey: "accelerationMax") }
     }
 
-    // Wheel input rate (|delta| per second) below which no acceleration applies
-    static var accelerationLow: Double {
-        get { defaults.object(forKey: "accelerationLow") as? Double ?? 6000 }
-        set { defaults.set(newValue, forKey: "accelerationLow") }
+    // Optional manual overrides (wheel input rate, |delta| per second). When unset, thresholds
+    // are derived from the fastest spin this mouse has produced (see accelerationPeakRate).
+    static var accelerationLow: Double? {
+        get { defaults.object(forKey: "accelerationLow") as? Double }
+    }
+    static var accelerationHigh: Double? {
+        get { defaults.object(forKey: "accelerationHigh") as? Double }
     }
 
-    // Wheel input rate at which the full multiplier applies
-    static var accelerationHigh: Double {
-        get { defaults.object(forKey: "accelerationHigh") as? Double ?? 30000 }
-        set { defaults.set(newValue, forKey: "accelerationHigh") }
+    // Auto-calibration: the fastest wheel rate observed so far, and how many events fed it.
+    // Any mouse works without tuning: no boost below 10% of its own peak, full boost at 50%.
+    static var accelerationPeakRate: Double {
+        get { defaults.object(forKey: "accelerationPeakRate") as? Double ?? 0 }
+        set { defaults.set(newValue, forKey: "accelerationPeakRate") }
     }
+    static var accelerationSamples: Int {
+        get { defaults.integer(forKey: "accelerationSamples") }
+        set { defaults.set(newValue, forKey: "accelerationSamples") }
+    }
+    static let accelerationLowFraction: Double = 0.10
+    static let accelerationHighFraction: Double = 0.50
+    static let accelerationWarmupSamples: Int = 300
 
     // `defaults write com.local.smoothscroll accelerationDebug -bool true` logs wheel rate + gain
     static var accelerationDebug: Bool {
@@ -183,6 +194,19 @@ class SmoothScrollManager: ObservableObject {
     @Published var gesturePhasesEnabled: Bool = Settings.gesturePhasesEnabled { didSet { Settings.gesturePhasesEnabled = gesturePhasesEnabled } }
     @Published var accelerationEnabled: Bool = Settings.accelerationEnabled { didSet { Settings.accelerationEnabled = accelerationEnabled } }
     @Published var accelerationMax: Double = Settings.accelerationMax { didSet { Settings.accelerationMax = accelerationMax } }
+    @Published var accelerationPeakRate: Double = Settings.accelerationPeakRate
+    @Published var accelerationSamples: Int = Settings.accelerationSamples
+    private var peakRate: Double = Settings.accelerationPeakRate
+    private var sampleCount: Int = Settings.accelerationSamples
+
+    func recalibrateAcceleration() {
+        peakRate = 0
+        sampleCount = 0
+        Settings.accelerationPeakRate = 0
+        Settings.accelerationSamples = 0
+        accelerationPeakRate = 0
+        accelerationSamples = 0
+    }
     @Published var appProfiles: [String: AppScrollProfile] = Settings.appProfiles {
         didSet { Settings.appProfiles = appProfiles }
     }
@@ -352,11 +376,35 @@ class SmoothScrollManager: ObservableObject {
         inputHistory.append((now, magnitude))
         inputHistory.removeAll { now - $0.time > accelerationWindow }
 
+        let rate = inputHistory.reduce(0.0) { $0 + $1.magnitude } / accelerationWindow
+
+        // Learn this mouse: track its peak rate. Persist occasionally, not on every event.
+        sampleCount += 1
+        if rate > peakRate {
+            let grewNoticeably = rate > peakRate * 1.05
+            peakRate = rate
+            if grewNoticeably {
+                Settings.accelerationPeakRate = peakRate
+                DispatchQueue.main.async { self.accelerationPeakRate = self.peakRate }
+            }
+        }
+        if sampleCount % 100 == 0 {
+            Settings.accelerationSamples = sampleCount
+            DispatchQueue.main.async { self.accelerationSamples = self.sampleCount }
+        }
+
         guard accelerationEnabled, accelerationMax > 1.0 else { return 1.0 }
 
-        let rate = inputHistory.reduce(0.0) { $0 + $1.magnitude } / accelerationWindow
-        let low = Settings.accelerationLow
-        let high = max(Settings.accelerationHigh, low + 1)
+        let low: Double
+        let high: Double
+        if let l = Settings.accelerationLow, let h = Settings.accelerationHigh {
+            low = l; high = max(h, l + 1)
+        } else {
+            // Not enough data yet: scroll plainly rather than boost every notch
+            guard sampleCount >= Settings.accelerationWarmupSamples, peakRate > 0 else { return 1.0 }
+            low = peakRate * Settings.accelerationLowFraction
+            high = peakRate * Settings.accelerationHighFraction
+        }
         let t = min(max((rate - low) / (high - low), 0), 1)
         let eased = t * t * (3 - 2 * t)   // smoothstep
         let gain = 1.0 + (accelerationMax - 1.0) * eased
@@ -847,6 +895,22 @@ struct SettingsView: View {
                         Spacer()
                         Text("Strong").font(.caption2).foregroundStyle(.tertiary)
                     }
+
+                    HStack(spacing: 6) {
+                        if manager.accelerationSamples < Settings.accelerationWarmupSamples {
+                            Image(systemName: "waveform.path.ecg")
+                            Text("Learning your wheel \u{2014} keep scrolling, spin it fast once.")
+                        } else {
+                            Image(systemName: "checkmark.circle")
+                            Text("Calibrated to your fastest spin.")
+                        }
+                        Spacer()
+                        Button("Recalibrate") { manager.recalibrateAcceleration() }
+                            .buttonStyle(.link)
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 4)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: manager.accelerationEnabled)

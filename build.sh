@@ -24,8 +24,14 @@ cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/"
 cp Info.plist "$APP_BUNDLE/Contents/"
 cp AppIcon.icns "$APP_BUNDLE/Contents/Resources/" 2>/dev/null || true
 
-echo "Code signing (ad-hoc)..."
-codesign --force --sign - "$APP_BUNDLE"
+IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | grep -o '"SmoothScroll Dev"' | head -1 | tr -d '"')"
+if [ -n "$IDENTITY" ]; then
+    echo "Code signing with '$IDENTITY' (Accessibility permission survives rebuilds)..."
+    codesign --force --sign "$IDENTITY" "$APP_BUNDLE"
+else
+    echo "Code signing (ad-hoc; run ./create_cert.sh once to keep permissions across builds)..."
+    codesign --force --sign - "$APP_BUNDLE"
+fi
 
 echo ""
 echo "Done! Built: $APP_BUNDLE"
