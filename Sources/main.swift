@@ -62,6 +62,34 @@ struct Settings {
         set { defaults.set(newValue, forKey: "gesturePhasesEnabled") }
     }
 
+    static var accelerationEnabled: Bool {
+        get { defaults.object(forKey: "accelerationEnabled") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "accelerationEnabled") }
+    }
+
+    // Multiplier applied at full wheel speed (1.0 = no acceleration)
+    static var accelerationMax: Double {
+        get { defaults.object(forKey: "accelerationMax") as? Double ?? 2.5 }
+        set { defaults.set(newValue, forKey: "accelerationMax") }
+    }
+
+    // Wheel input rate (|delta| per second) below which no acceleration applies
+    static var accelerationLow: Double {
+        get { defaults.object(forKey: "accelerationLow") as? Double ?? 6000 }
+        set { defaults.set(newValue, forKey: "accelerationLow") }
+    }
+
+    // Wheel input rate at which the full multiplier applies
+    static var accelerationHigh: Double {
+        get { defaults.object(forKey: "accelerationHigh") as? Double ?? 30000 }
+        set { defaults.set(newValue, forKey: "accelerationHigh") }
+    }
+
+    // `defaults write com.local.smoothscroll accelerationDebug -bool true` logs wheel rate + gain
+    static var accelerationDebug: Bool {
+        get { defaults.bool(forKey: "accelerationDebug") }
+    }
+
     static var appProfiles: [String: AppScrollProfile] {
         get {
             guard let data = defaults.data(forKey: "appProfiles"),
@@ -100,6 +128,29 @@ class SmoothScrollManager: ObservableObject {
 
     private enum Gesture { case idle, scrolling, momentumPending, momentum }
     private var gesture: Gesture = .idle
+    private var gestureStartTime: Double = 0
+    private var activePixels: Double = 0
+
+    // A trackpad finger moves the content a bounded amount before momentum takes over.
+    // Keep the "finger" phase short so apps with elastic overscroll (Chrome, Safari)
+    // stretch only a little at an edge, then bounce back during momentum.
+    private let activePhaseMaxDuration: Double = 0.08
+    private let activePhaseMaxPixels: Double = 250
+
+    // Speed limits. Elastic overscroll in Chrome/Safari bounces proportionally to the velocity
+    // at the edge, so an unbounded per-frame step turns a hard spin into a half-page bounce.
+    // Both are tunable without a rebuild via `defaults write com.local.smoothscroll <key>`.
+    private var maxStepPerFrame: Double {
+        UserDefaults.standard.object(forKey: "maxStepPerFrame") as? Double ?? 100   // px per 120 Hz frame
+    }
+    private var maxPendingPixels: Double {
+        UserDefaults.standard.object(forKey: "maxPendingPixels") as? Double ?? 6000
+    }
+    // Once the wheel stops, only this much backlog is allowed to coast out. Anything beyond is
+    // dropped, so a hard spin stops shortly after the hand does instead of sailing on.
+    private var maxCoastPixels: Double {
+        UserDefaults.standard.object(forKey: "maxCoastPixels") as? Double ?? 400
+    }
 
     private var accY: Double = 0
     private var accX: Double = 0
@@ -110,6 +161,10 @@ class SmoothScrollManager: ObservableObject {
 
     private var activeDamping: Double = Settings.damping
     private var activeInstantStop: Bool = Settings.instantStop
+
+    // Recent wheel input, used to measure how fast the wheel is spinning
+    private var inputHistory: [(time: Double, magnitude: Double)] = []
+    private let accelerationWindow: Double = 0.15
     private var activeMomentumFriction: Double = Settings.momentumFriction
 
     private var zoomAcc: Double = 0
@@ -126,6 +181,8 @@ class SmoothScrollManager: ObservableObject {
     @Published var momentumFriction: Double = Settings.momentumFriction { didSet { Settings.momentumFriction = momentumFriction } }
     @Published var modifierKeysEnabled: Bool = Settings.modifierKeysEnabled { didSet { Settings.modifierKeysEnabled = modifierKeysEnabled } }
     @Published var gesturePhasesEnabled: Bool = Settings.gesturePhasesEnabled { didSet { Settings.gesturePhasesEnabled = gesturePhasesEnabled } }
+    @Published var accelerationEnabled: Bool = Settings.accelerationEnabled { didSet { Settings.accelerationEnabled = accelerationEnabled } }
+    @Published var accelerationMax: Double = Settings.accelerationMax { didSet { Settings.accelerationMax = accelerationMax } }
     @Published var appProfiles: [String: AppScrollProfile] = Settings.appProfiles {
         didSet { Settings.appProfiles = appProfiles }
     }
@@ -216,6 +273,14 @@ class SmoothScrollManager: ObservableObject {
         let phase = event.getIntegerValueField(.scrollWheelEventScrollPhase)
         let momentum = event.getIntegerValueField(.scrollWheelEventMomentumPhase)
 
+        if Settings.accelerationDebug {
+            let cont = event.getIntegerValueField(.scrollWheelEventIsContinuous)
+            let fixed = event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1)
+            let line = String(format: "%.3f in dy=%ld dx=%ld phase=%ld mom=%ld cont=%ld fixed=%.2f\n",
+                              CACurrentMediaTime(), dy, dx, phase, momentum, cont, fixed)
+            debugLog(line)
+        }
+
         if phase != 0 || momentum != 0 {
             return Unmanaged.passUnretained(event)
         }
@@ -253,19 +318,24 @@ class SmoothScrollManager: ObservableObject {
 
         if (Double(finalDy) > 0 && accY < 0) || (Double(finalDy) < 0 && accY > 0) {
             accY = 0; errY = 0
+            finishGesture()
         }
         if (Double(finalDx) > 0 && accX < 0) || (Double(finalDx) < 0 && accX > 0) {
             accX = 0; errX = 0
-        }
-
-        // New wheel input while coasting = fingers back on the trackpad
-        if gesture == .momentum || gesture == .momentumPending {
             finishGesture()
         }
 
-        accY += Double(finalDy) * effectiveSpeed * scrollMultiplier
-        accX += Double(finalDx) * effectiveSpeed * scrollMultiplier
-        lastScrollTime = CACurrentMediaTime()
+        // Keep coasting through new wheel input. Restarting the gesture here would reopen the
+        // "finger" phase, and at a page edge every reopened phase stretches the content again.
+
+        let now = CACurrentMediaTime()
+        let gain = accelerationGain(now: now, magnitude: Double(abs(finalDy) + abs(finalDx)))
+
+        accY += Double(finalDy) * effectiveSpeed * scrollMultiplier * gain
+        accX += Double(finalDx) * effectiveSpeed * scrollMultiplier * gain
+        accY = min(max(accY, -maxPendingPixels), maxPendingPixels)
+        accX = min(max(accX, -maxPendingPixels), maxPendingPixels)
+        lastScrollTime = now
 
         activeDamping = effectiveDamping
         activeInstantStop = effectiveInstantStop
@@ -273,6 +343,39 @@ class SmoothScrollManager: ObservableObject {
 
         startAnimation()
         return nil
+    }
+
+    // Velocity-based acceleration: a slow turn of the wheel moves 1x, a fast spin ramps
+    // smoothly up to `accelerationMax`. Rate is measured over a short window so it works
+    // the same for notched wheels (few big events) and free-spin/hi-res wheels (many small ones).
+    private func accelerationGain(now: Double, magnitude: Double) -> Double {
+        inputHistory.append((now, magnitude))
+        inputHistory.removeAll { now - $0.time > accelerationWindow }
+
+        guard accelerationEnabled, accelerationMax > 1.0 else { return 1.0 }
+
+        let rate = inputHistory.reduce(0.0) { $0 + $1.magnitude } / accelerationWindow
+        let low = Settings.accelerationLow
+        let high = max(Settings.accelerationHigh, low + 1)
+        let t = min(max((rate - low) / (high - low), 0), 1)
+        let eased = t * t * (3 - 2 * t)   // smoothstep
+        let gain = 1.0 + (accelerationMax - 1.0) * eased
+
+        if Settings.accelerationDebug {
+            debugLog(String(format: "%.3f accel rate=%.0f gain=%.2f\n", now, rate, gain))
+        }
+        return gain
+    }
+
+    private func debugLog(_ line: String) {
+        let url = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Logs/SmoothScroll-debug.log")
+        guard let data = line.data(using: .utf8) else { return }
+        if let h = try? FileHandle(forWritingTo: url) {
+            h.seekToEndOfFile(); h.write(data); h.closeFile()
+        } else {
+            try? data.write(to: url)
+        }
     }
 
     private func startAnimation() {
@@ -324,17 +427,26 @@ class SmoothScrollManager: ObservableObject {
             return
         }
 
-        if idle && gesture == .scrolling {
-            // Wheel stopped: lift the "fingers", the rest coasts as momentum
-            post(pxY: 0, pxX: 0, scrollPhase: .ended)
-            gesture = .momentumPending
+        if idle {
+            accY = min(max(accY, -maxCoastPixels), maxCoastPixels)
+            accX = min(max(accX, -maxCoastPixels), maxCoastPixels)
+        }
+
+        if gesture == .scrolling {
+            let activeFor = CACurrentMediaTime() - gestureStartTime
+            if idle || activeFor > activePhaseMaxDuration || activePixels > activePhaseMaxPixels {
+                // Lift the "fingers": the rest coasts as momentum
+                post(pxY: 0, pxX: 0, scrollPhase: .ended)
+                gesture = .momentumPending
+            }
         }
 
         let d = idle ? activeMomentumFriction : max(activeDamping, 0.03)
         let k = 1 - pow(1 - d, frames)
 
-        let stepY = accY * k
-        let stepX = accX * k
+        let limit = maxStepPerFrame * frames
+        let stepY = min(max(accY * k, -limit), limit)
+        let stepX = min(max(accX * k, -limit), limit)
 
         accY -= stepY
         accX -= stepX
@@ -361,11 +473,14 @@ class SmoothScrollManager: ObservableObject {
         case .idle:
             if gesturePhasesEnabled {
                 gesture = .scrolling
+                gestureStartTime = CACurrentMediaTime()
+                activePixels = Double(abs(pxY) + abs(pxX))
                 post(pxY: pxY, pxX: pxX, scrollPhase: .began)
             } else {
                 post(pxY: pxY, pxX: pxX)
             }
         case .scrolling:
+            activePixels += Double(abs(pxY) + abs(pxX))
             post(pxY: pxY, pxX: pxX, scrollPhase: .changed)
         case .momentumPending:
             gesture = .momentum
@@ -699,6 +814,42 @@ struct SettingsView: View {
                     Text("Responsive").font(.caption2).foregroundStyle(.tertiary)
                 }
             }
+
+            Divider().opacity(0.5)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle(isOn: $manager.accelerationEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Acceleration").font(.subheadline)
+                        Text("Spin the wheel faster to scroll further per notch.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .toggleStyle(.switch)
+                .controlSize(.small)
+
+                if manager.accelerationEnabled {
+                    HStack {
+                        Text("Max Boost")
+                        Spacer()
+                        Text(String(format: "%.1fx", manager.accelerationMax))
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                    .font(.subheadline)
+                    .padding(.top, 6)
+
+                    Slider(value: $manager.accelerationMax, in: 1.0...4.0, step: 0.1)
+
+                    HStack {
+                        Text("Subtle").font(.caption2).foregroundStyle(.tertiary)
+                        Spacer()
+                        Text("Strong").font(.caption2).foregroundStyle(.tertiary)
+                    }
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: manager.accelerationEnabled)
         }
         .tint(accentColor)
         .padding(18)
