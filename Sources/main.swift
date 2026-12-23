@@ -169,6 +169,8 @@ class SmoothScrollManager: ObservableObject {
     private var errX: Double = 0
     private var animating = false
     private var lastScrollTime: Double = 0
+    // No wheel input for this long = the hand has stopped; the backlog coasts as momentum
+    private let wheelIdleTimeout: Double = 0.15
 
     private var activeDamping: Double = Settings.damping
     private var activeInstantStop: Bool = Settings.instantStop
@@ -349,10 +351,18 @@ class SmoothScrollManager: ObservableObject {
             finishGesture()
         }
 
-        // Keep coasting through new wheel input. Restarting the gesture here would reopen the
-        // "finger" phase, and at a page edge every reopened phase stretches the content again.
-
         let now = CACurrentMediaTime()
+
+        // A continuous spin keeps coasting through new wheel input: restarting the gesture on
+        // every notch would reopen the "finger" phase, and at a page edge every reopened phase
+        // stretches the content again. But once the hand has paused, a new notch is a new
+        // gesture. Apps latch a momentum phase to the scroller it started on and, after a
+        // bounce at an edge, swallow its remaining momentum events; extending that phase would
+        // leave the user unable to scroll until it decays.
+        if (gesture == .momentum || gesture == .momentumPending) && now - lastScrollTime > wheelIdleTimeout {
+            finishGesture()
+        }
+
         let gain = accelerationGain(now: now, magnitude: Double(abs(finalDy) + abs(finalDx)))
 
         accY += Double(finalDy) * effectiveSpeed * scrollMultiplier * gain
@@ -468,7 +478,7 @@ class SmoothScrollManager: ObservableObject {
 
     // `frames` = elapsed time in units of one frame at `fps`, which damping values are tuned for
     private func tick(frames: Double) {
-        let idle = CACurrentMediaTime() - lastScrollTime > 0.15
+        let idle = CACurrentMediaTime() - lastScrollTime > wheelIdleTimeout
 
         if idle && activeInstantStop {
             endAnimation()
