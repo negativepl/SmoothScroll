@@ -1648,20 +1648,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let toggleItem = NSMenuItem(title: NSLocalizedString("Smooth Scrolling", comment: "Menu bar item"), action: #selector(toggle(_:)), keyEquivalent: "")
         toggleItem.target = self
         toggleItem.state = manager.enabled ? .on : .off
-        toggleItem.image = NSImage(systemSymbolName: "computermouse", accessibilityDescription: nil)
         menu.addItem(toggleItem)
 
         menu.addItem(.separator())
 
         let settingsItem = NSMenuItem(title: NSLocalizedString("Settings...", comment: "Menu bar item"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
+        if #available(macOS 27.0, *) {
+            // macOS adds a gear to settings items on its own
+            settingsItem.preferredImageVisibility = .hidden
+        }
         menu.addItem(settingsItem)
 
         menu.addItem(.separator())
 
         let quitItem = NSMenuItem(title: NSLocalizedString("Quit", comment: "Menu bar item"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
-        quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
         menu.addItem(quitItem)
 
         statusItem.menu = menu
