@@ -1,98 +1,86 @@
 /* Menu bar */
 "Smooth Scrolling" = "Płynne przewijanie";
-"Settings..." = "Ustawienia...";
+"Settings…" = "Ustawienia…";
 "Quit" = "Zakończ";
 
-/* Settings window */
-"Smooth mouse scrolling for macOS" = "Płynne przewijanie myszą w macOS";
+/* Settings: tabs */
+"General" = "Ogólne";
+"Scrolling" = "Przewijanie";
+"Apps" = "Aplikacje";
+
+/* Settings: General */
+"Launch at Login" = "Otwieraj podczas logowania";
+"Modifier Keys" = "Klawisze modyfikujące";
+"Hold a key while scrolling to change what the wheel does." = "Przytrzymaj klawisz podczas przewijania, aby zmienić działanie kółka.";
+"Scroll horizontally" = "Przewijanie w poziomie";
+"Scroll faster" = "Szybsze przewijanie";
+"Scroll slower" = "Wolniejsze przewijanie";
+"Zoom in and out" = "Powiększanie i pomniejszanie";
 
 /* Presets */
-"Presets" = "Gotowe ustawienia";
-"Silky" = "Miękkie";
-"Ultra-smooth, gentle" = "Bardzo płynne";
-"Balanced" = "Wyważone";
-"Best for most users" = "Dla większości";
-"Fast" = "Szybkie";
-"Quick & responsive" = "Szybka reakcja";
-"Precise" = "Precyzyjne";
+"Style" = "Styl";
+"Silky" = "Miękki";
+"Ultra-smooth, gentle" = "Bardzo płynny i delikatny";
+"Balanced" = "Wyważony";
+"Best for most users" = "Najlepszy dla większości osób";
+"Fast" = "Szybki";
+"Quick & responsive" = "Szybka reakcja na każdy ruch";
+"Precise" = "Precyzyjny";
 "Pixel-perfect control" = "Kontrola co do piksela";
-"Custom" = "Własne";
+"Custom" = "Własny";
 "Your own settings" = "Twoje ustawienia";
 
-/* Fine tuning */
-"Fine Tuning" = "Dostrajanie";
-"Instant Stop" = "Natychmiastowy stop";
-"Stops where you left off" = "Zatrzymuje się od razu";
-"Momentum" = "Rozpęd";
-"Coasts like a trackpad" = "Sunie dalej jak na gładziku";
-"Coast Duration" = "Długość rozpędu";
-"Very Long" = "Bardzo długo";
-"Long" = "Długo";
-"Medium" = "Średnio";
-"Short" = "Krótko";
+/* Settings: Scrolling */
 "Scroll Distance" = "Dystans przewijania";
 "Less" = "Mniej";
 "More" = "Więcej";
 "Smoothness" = "Płynność";
-"Very Smooth" = "Bardzo płynnie";
-"Smooth" = "Płynnie";
-"Normal" = "Normalnie";
-"Responsive" = "Responsywnie";
-
-/* Acceleration */
+"Low" = "Mała";
+"High" = "Duża";
+"Momentum" = "Rozpęd";
+"Keep gliding after the wheel stops." = "Strona sunie dalej, gdy kółko się zatrzyma.";
+"Coast Duration" = "Długość rozpędu";
+"Short" = "Krótko";
+"Long" = "Długo";
+"Bounce at Edges" = "Odbicie na krawędziach";
+"Stretch the page slightly at its top and bottom, like a trackpad." = "Strona lekko się naciąga na górze i na dole, jak na gładziku.";
 "Acceleration" = "Akceleracja";
-"Spin the wheel faster to scroll further per notch." = "Im szybciej kręcisz kółkiem, tym dalej przewija każdy ząbek.";
+"Spin the wheel faster to scroll further." = "Im szybciej kręcisz kółkiem, tym dalej przewijasz.";
 "Max Boost" = "Maksymalne przyspieszenie";
 "Subtle" = "Subtelne";
 "Strong" = "Mocne";
-"Learning your wheel — keep scrolling, spin it fast once." = "Uczę się Twojego kółka. Przewijaj dalej i raz zakręć nim szybko.";
-"Calibrated to your fastest spin." = "Skalibrowano do Twojego najszybszego obrotu.";
+"Calibration" = "Kalibracja";
 "Recalibrate" = "Skalibruj ponownie";
+"Keep scrolling, and spin the wheel fast once." = "Przewijaj dalej i raz zakręć kółkiem szybko.";
+"Matched to your mouse." = "Dopasowano do Twojej myszy.";
 
-/* Per-app profiles */
-"Per-App Profiles" = "Profile aplikacji";
-"Customize scroll behavior for individual apps, or disable smooth scrolling entirely." = "Dostosuj przewijanie w wybranych aplikacjach albo całkiem wyłącz w nich płynne przewijanie.";
-"No per-app profiles — global settings apply everywhere." = "Brak profili aplikacji. Wszędzie działają ustawienia globalne.";
+/* Settings: Apps */
+"App Settings" = "Ustawienia aplikacji";
+"Apps listed here use their own settings instead of the global ones." = "Aplikacje z tej listy używają własnych ustawień zamiast globalnych.";
+"No Apps" = "Brak aplikacji";
+"On" = "Włączone";
+"Off" = "Wyłączone";
+"Copy Global Settings" = "Skopiuj ustawienia globalne";
+"Remove" = "Usuń";
+"Add App" = "Dodaj aplikację";
 "No apps to add" = "Brak aplikacji do dodania";
-"Add App..." = "Dodaj aplikację...";
-"Disabled" = "Wyłączone";
-"Disable smooth scrolling for this app" = "Wyłącz płynne przewijanie w tej aplikacji";
-"Preset:" = "Styl:";
-"Global" = "Globalne";
-"Speed" = "Szybkość";
-
-/* Modifier keys */
-"Modifier Keys" = "Klawisze modyfikujące";
-"Shift + Scroll" = "Shift + przewijanie";
-"Scroll horizontally" = "Przewijanie w poziomie";
-"Cmd + Scroll" = "Cmd + przewijanie";
-"2x faster scrolling" = "2x szybsze przewijanie";
-"Option + Scroll" = "Option + przewijanie";
-"Precise / slow scrolling (0.3x)" = "Precyzyjne, wolne przewijanie (0.3x)";
-"Ctrl + Scroll" = "Ctrl + przewijanie";
-"Smooth pinch zoom" = "Płynne powiększanie";
-
-/* General */
-"General" = "Ogólne";
-"Launch at Login" = "Uruchamiaj przy logowaniu";
-"Start SmoothScroll automatically when you log in" = "Włącza SmoothScroll automatycznie po zalogowaniu";
-"Trackpad Gestures" = "Gesty gładzika";
-"Send scroll phases so apps bounce at edges like with a trackpad" = "Aplikacje odbijają stronę na krawędziach jak przy gładziku";
 
 /* Onboarding */
 "Back" = "Wstecz";
 "Continue" = "Dalej";
-"Get Started" = "Zaczynamy";
+"Get Started" = "Zacznij";
 "Welcome to SmoothScroll" = "Witaj w SmoothScroll";
-"Transform your mouse wheel into a\nsmooth, fluid scrolling experience." = "Zamień kółko myszy\nw płynne, miękkie przewijanie.";
-"Tunable" = "Regulacja";
-"Per-App" = "Dla aplikacji";
+"Smooth mouse scrolling for macOS" = "Płynne przewijanie myszą w macOS";
+"Fluid Scrolling" = "Płynne przewijanie";
+"Your mouse wheel moves pages like a trackpad." = "Kółko myszy przesuwa strony jak gładzik.";
+"Made to Fit You" = "Dopasowane do Ciebie";
+"Choose a style and adjust it at any time." = "Wybierz styl i zmieniaj go, kiedy chcesz.";
+"Settings for Each App" = "Ustawienia dla każdej aplikacji";
+"Change or turn off scrolling app by app." = "Zmień lub wyłącz przewijanie w wybranych aplikacjach.";
 "Choose Your Style" = "Wybierz swój styl";
-"Pick a scrolling preset. You can fine-tune it later." = "Wybierz gotowe ustawienie. Później możesz je dostroić.";
-"You're All Set!" = "Wszystko gotowe!";
-"One More Step" = "Jeszcze jeden krok";
-"SmoothScroll is ready. Find it in your menu bar." = "SmoothScroll jest gotowy. Znajdziesz go na pasku menu.";
-"SmoothScroll needs Accessibility access\nto intercept and smooth scroll events." = "SmoothScroll potrzebuje dostępu w sekcji Dostępność,\naby przechwytywać i wygładzać przewijanie.";
+"You can change it later in Settings." = "Możesz go później zmienić w ustawieniach.";
+"Allow Accessibility Access" = "Zezwól na dostęp";
+"SmoothScroll needs it to smooth out your mouse wheel. Turn on SmoothScroll in the list." = "SmoothScroll potrzebuje go, aby wygładzać ruch kółka myszy. Włącz SmoothScroll na liście Dostępność.";
 "Open Accessibility Settings" = "Otwórz ustawienia Dostępności";
-"Accessibility permission granted" = "Przyznano dostęp";
-"Waiting for permission..." = "Czekam na zgodę...";
+"You're All Set!" = "Wszystko gotowe!";
+"Find SmoothScroll in the menu bar." = "SmoothScroll znajdziesz na pasku menu.";
