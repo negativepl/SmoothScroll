@@ -107,6 +107,11 @@ private struct SmoothnessSlider: View {
 }
 
 private extension View {
+    /// Rows controlled by a switch dim instead of disappearing, so the window never changes height under the pointer.
+    func dependent(on isOn: Bool) -> some View {
+        disabled(!isOn).opacity(isOn ? 1 : 0.4)
+    }
+
     /// Grouped settings form that is exactly as tall as its content, so the window can hug it.
     func settingsPane() -> some View {
         formStyle(.grouped)
@@ -144,12 +149,13 @@ struct GeneralPane: View {
                     Text("Modifier Keys")
                     Text("Hold a key while scrolling to change what the wheel does.")
                 }
-                if manager.modifierKeysEnabled {
+                Group {
                     LabeledContent { Text("Scroll horizontally") } label: { Text(verbatim: "\u{21E7} Shift") }
                     LabeledContent { Text("Scroll faster") } label: { Text(verbatim: "\u{2318} Command") }
                     LabeledContent { Text("Scroll slower") } label: { Text(verbatim: "\u{2325} Option") }
                     LabeledContent { Text("Zoom in and out") } label: { Text(verbatim: "\u{2303} Control") }
                 }
+                .dependent(on: manager.modifierKeysEnabled)
             }
         }
         .settingsPane()
@@ -178,7 +184,7 @@ struct ScrollingPane: View {
                     Text("Momentum")
                     Text("Keep gliding after the wheel stops.")
                 }
-                if !manager.instantStop {
+                Group {
                     Slider(value: logSlider($manager.momentumFriction, frictionRange, inverted: true), in: 0...1) {
                         Text("Coast Duration")
                     } minimumValueLabel: {
@@ -187,6 +193,7 @@ struct ScrollingPane: View {
                         Text("Long")
                     }
                 }
+                .dependent(on: !manager.instantStop)
                 Toggle(isOn: $manager.gesturePhasesEnabled) {
                     Text("Bounce at Edges")
                     Text("Stretch the page slightly at its top and bottom, like a trackpad.")
@@ -198,7 +205,7 @@ struct ScrollingPane: View {
                     Text("Acceleration")
                     Text("Spin the wheel faster to scroll further.")
                 }
-                if manager.accelerationEnabled {
+                Group {
                     Slider(value: Binding(
                         get: { manager.accelerationMax },
                         set: { manager.accelerationMax = ($0 * 10).rounded() / 10 }
@@ -221,6 +228,7 @@ struct ScrollingPane: View {
                         }
                     }
                 }
+                .dependent(on: manager.accelerationEnabled)
             }
         }
         .settingsPane()
@@ -303,16 +311,16 @@ struct AppsPane: View {
             get: { !profile.wrappedValue.excluded },
             set: { profile.wrappedValue.excluded = !$0 }
         ))
-        if !profile.wrappedValue.excluded {
+        Group {
             PresetPicker(speed: profile.speed, damping: profile.damping)
             DistanceSlider(speed: profile.speed)
             SmoothnessSlider(damping: profile.damping)
         }
+        .dependent(on: !profile.wrappedValue.excluded)
         HStack {
             Spacer()
-            if !profile.wrappedValue.excluded {
-                Button("Copy Global Settings") { profile.wrappedValue = .fromGlobal() }
-            }
+            Button("Copy Global Settings") { profile.wrappedValue = .fromGlobal() }
+                .disabled(profile.wrappedValue.excluded)
             Button("Remove", role: .destructive) { remove(bundleId) }
         }
     }
@@ -362,12 +370,11 @@ struct AppsPane: View {
 
 // MARK: - Settings window
 
-/// Standard macOS settings window: toolbar tabs, title of the current pane, height that follows the content.
+/// Standard macOS settings window: toolbar tabs, title and height of the current pane.
 final class SettingsTabController: NSTabViewController {
     private static let selectedTabKey = "settingsTab"
     private static let paneWidth: CGFloat = 500
-    // AppKit's own preferredContentSize tracking lags one change behind after a click,
-    // so each pane reports its height and the window is sized from that.
+    // Estimated up front, then corrected by each pane once it is laid out in the window
     private var paneHeights: [CGFloat] = []
 
     override func viewDidLoad() {
@@ -398,10 +405,9 @@ final class SettingsTabController: NSTabViewController {
         let controller = NSHostingController(rootView: content
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [weak self] height in
                 self?.paneHeights[index] = height
-                // Resizing during the layout pass that reported the height corrupts the content frame
+                // Not during the layout pass that reported the height: that corrupts the content frame
                 DispatchQueue.main.async { self?.fitWindow() }
             }
-            // Pinned to the top, so rows stay put while the window changes height
             .frame(maxHeight: .infinity, alignment: .top))
         controller.sizingOptions = []
         controller.title = title
