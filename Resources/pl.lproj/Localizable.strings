@@ -1,0 +1,98 @@
+/* Menu bar */
+"Smooth Scrolling" = "Płynne przewijanie";
+"Settings..." = "Ustawienia...";
+"Quit" = "Zakończ";
+
+/* Settings window */
+"Smooth mouse scrolling for macOS" = "Płynne przewijanie myszą w macOS";
+
+/* Presets */
+"Presets" = "Gotowe ustawienia";
+"Silky" = "Miękkie";
+"Ultra-smooth, gentle" = "Bardzo płynne";
+"Balanced" = "Wyważone";
+"Best for most users" = "Dla większości";
+"Fast" = "Szybkie";
+"Quick & responsive" = "Szybka reakcja";
+"Precise" = "Precyzyjne";
+"Pixel-perfect control" = "Kontrola co do piksela";
+"Custom" = "Własne";
+"Your own settings" = "Twoje ustawienia";
+
+/* Fine tuning */
+"Fine Tuning" = "Dostrajanie";
+"Instant Stop" = "Natychmiastowy stop";
+"Stops where you left off" = "Zatrzymuje się od razu";
+"Momentum" = "Rozpęd";
+"Coasts like a trackpad" = "Sunie dalej jak na gładziku";
+"Coast Duration" = "Długość rozpędu";
+"Very Long" = "Bardzo długo";
+"Long" = "Długo";
+"Medium" = "Średnio";
+"Short" = "Krótko";
+"Scroll Distance" = "Dystans przewijania";
+"Less" = "Mniej";
+"More" = "Więcej";
+"Smoothness" = "Płynność";
+"Very Smooth" = "Bardzo płynnie";
+"Smooth" = "Płynnie";
+"Normal" = "Normalnie";
+"Responsive" = "Responsywnie";
+
+/* Acceleration */
+"Acceleration" = "Akceleracja";
+"Spin the wheel faster to scroll further per notch." = "Im szybciej kręcisz kółkiem, tym dalej przewija każdy ząbek.";
+"Max Boost" = "Maksymalne przyspieszenie";
+"Subtle" = "Subtelne";
+"Strong" = "Mocne";
+"Learning your wheel — keep scrolling, spin it fast once." = "Uczę się Twojego kółka. Przewijaj dalej i raz zakręć nim szybko.";
+"Calibrated to your fastest spin." = "Skalibrowano do Twojego najszybszego obrotu.";
+"Recalibrate" = "Skalibruj ponownie";
+
+/* Per-app profiles */
+"Per-App Profiles" = "Profile aplikacji";
+"Customize scroll behavior for individual apps, or disable smooth scrolling entirely." = "Dostosuj przewijanie w wybranych aplikacjach albo całkiem wyłącz w nich płynne przewijanie.";
+"No per-app profiles — global settings apply everywhere." = "Brak profili aplikacji. Wszędzie działają ustawienia globalne.";
+"No apps to add" = "Brak aplikacji do dodania";
+"Add App..." = "Dodaj aplikację...";
+"Disabled" = "Wyłączone";
+"Disable smooth scrolling for this app" = "Wyłącz płynne przewijanie w tej aplikacji";
+"Preset:" = "Styl:";
+"Global" = "Globalne";
+"Speed" = "Szybkość";
+
+/* Modifier keys */
+"Modifier Keys" = "Klawisze modyfikujące";
+"Shift + Scroll" = "Shift + przewijanie";
+"Scroll horizontally" = "Przewijanie w poziomie";
+"Cmd + Scroll" = "Cmd + przewijanie";
+"2x faster scrolling" = "2x szybsze przewijanie";
+"Option + Scroll" = "Option + przewijanie";
+"Precise / slow scrolling (0.3x)" = "Precyzyjne, wolne przewijanie (0.3x)";
+"Ctrl + Scroll" = "Ctrl + przewijanie";
+"Smooth pinch zoom" = "Płynne powiększanie";
+
+/* General */
+"General" = "Ogólne";
+"Launch at Login" = "Uruchamiaj przy logowaniu";
+"Start SmoothScroll automatically when you log in" = "Włącza SmoothScroll automatycznie po zalogowaniu";
+"Trackpad Gestures" = "Gesty gładzika";
+"Send scroll phases so apps bounce at edges like with a trackpad" = "Aplikacje odbijają stronę na krawędziach jak przy gładziku";
+
+/* Onboarding */
+"Back" = "Wstecz";
+"Continue" = "Dalej";
+"Get Started" = "Zaczynamy";
+"Welcome to SmoothScroll" = "Witaj w SmoothScroll";
+"Transform your mouse wheel into a\nsmooth, fluid scrolling experience." = "Zamień kółko myszy\nw płynne, miękkie przewijanie.";
+"Tunable" = "Regulacja";
+"Per-App" = "Dla aplikacji";
+"Choose Your Style" = "Wybierz swój styl";
+"Pick a scrolling preset. You can fine-tune it later." = "Wybierz gotowe ustawienie. Później możesz je dostroić.";
+"You're All Set!" = "Wszystko gotowe!";
+"One More Step" = "Jeszcze jeden krok";
+"SmoothScroll is ready. Find it in your menu bar." = "SmoothScroll jest gotowy. Znajdziesz go na pasku menu.";
+"SmoothScroll needs Accessibility access\nto intercept and smooth scroll events." = "SmoothScroll potrzebuje dostępu w sekcji Dostępność,\naby przechwytywać i wygładzać przewijanie.";
+"Open Accessibility Settings" = "Otwórz ustawienia Dostępności";
+"Accessibility permission granted" = "Przyznano dostęp";
+"Waiting for permission..." = "Czekam na zgodę...";

@@ -23,6 +23,7 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 cp "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/"
 cp Info.plist "$APP_BUNDLE/Contents/"
 cp AppIcon.icns "$APP_BUNDLE/Contents/Resources/" 2>/dev/null || true
+cp -R Resources/*.lproj "$APP_BUNDLE/Contents/Resources/"
 
 IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | grep -o '"SmoothScroll Dev"' | head -1 | tr -d '"')"
 if [ -n "$IDENTITY" ]; then

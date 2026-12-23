@@ -641,11 +641,11 @@ private let eventTapCallback: CGEventTapCallBack = { _, type, event, userInfo in
 
 struct ScrollPreset: Identifiable {
     let id: String
-    let name: String
+    let name: LocalizedStringKey
     let icon: String
     let speed: Double
     let damping: Double
-    let desc: String
+    let desc: LocalizedStringKey
     let color: Color
     let gradientColors: [Color]
 }
@@ -677,7 +677,7 @@ func sliderToDamping(_ s: Double) -> Double {
     return exp(lo + s * (hi - lo))
 }
 
-func dampingLabel(_ d: Double) -> String {
+func dampingLabel(_ d: Double) -> LocalizedStringKey {
     if d < 0.012 { return "Very Smooth" }
     if d < 0.035 { return "Smooth" }
     if d < 0.07 { return "Normal" }
@@ -1000,7 +1000,7 @@ struct SettingsView: View {
                 Spacer()
 
                 if let profile = manager.appProfiles[bundleId] {
-                    Text(profile.excluded ? "Disabled" : String(format: "%.1fx", profile.speed))
+                    (profile.excluded ? Text("Disabled") : Text(verbatim: String(format: "%.1fx", profile.speed)))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -1132,7 +1132,7 @@ struct SettingsView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
 
-    private func modifierRow(icon: String, title: String, desc: String) -> some View {
+    private func modifierRow(icon: String, title: LocalizedStringKey, desc: LocalizedStringKey) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .medium))
@@ -1204,7 +1204,7 @@ struct SettingsView: View {
 
     // MARK: Tile Helpers
 
-    private func presetTile(title: String, icon: String, desc: String,
+    private func presetTile(title: LocalizedStringKey, icon: String, desc: LocalizedStringKey,
                             selected: Bool, tileColor: Color = .blue,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -1215,6 +1215,8 @@ struct SettingsView: View {
                     .frame(height: 28)
                 Text(title)
                     .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Text(desc)
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
@@ -1235,7 +1237,7 @@ struct SettingsView: View {
         .buttonStyle(.plain)
     }
 
-    private func behaviorTile(title: String, icon: String, desc: String,
+    private func behaviorTile(title: LocalizedStringKey, icon: String, desc: LocalizedStringKey,
                               selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 7) {
@@ -1245,6 +1247,8 @@ struct SettingsView: View {
                     .frame(height: 28)
                 Text(title)
                     .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Text(desc)
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
@@ -1275,7 +1279,7 @@ struct SettingsView: View {
         return exp(lo + s * (hi - lo))
     }
 
-    private func coastLabel(_ f: Double) -> String {
+    private func coastLabel(_ f: Double) -> LocalizedStringKey {
         if f < 0.06 { return "Very Long" }
         if f < 0.12 { return "Long" }
         if f < 0.22 { return "Medium" }
@@ -1614,7 +1618,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let hostingController = NSHostingController(rootView: onboardingView)
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "Welcome to SmoothScroll"
+        window.title = NSLocalizedString("Welcome to SmoothScroll", comment: "Onboarding window title")
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.setContentSize(NSSize(width: 620, height: 500))
         window.titlebarAppearsTransparent = true
@@ -1641,7 +1645,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let menu = NSMenu()
 
-        let toggleItem = NSMenuItem(title: "Smooth Scrolling", action: #selector(toggle(_:)), keyEquivalent: "")
+        let toggleItem = NSMenuItem(title: NSLocalizedString("Smooth Scrolling", comment: "Menu bar item"), action: #selector(toggle(_:)), keyEquivalent: "")
         toggleItem.target = self
         toggleItem.state = manager.enabled ? .on : .off
         toggleItem.image = NSImage(systemSymbolName: "computermouse", accessibilityDescription: nil)
@@ -1649,13 +1653,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: NSLocalizedString("Settings...", comment: "Menu bar item"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: NSLocalizedString("Quit", comment: "Menu bar item"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
         menu.addItem(quitItem)

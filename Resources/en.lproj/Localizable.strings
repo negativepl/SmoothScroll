@@ -1,0 +1,98 @@
+/* Menu bar */
+"Smooth Scrolling" = "Smooth Scrolling";
+"Settings..." = "Settings...";
+"Quit" = "Quit";
+
+/* Settings window */
+"Smooth mouse scrolling for macOS" = "Smooth mouse scrolling for macOS";
+
+/* Presets */
+"Presets" = "Presets";
+"Silky" = "Silky";
+"Ultra-smooth, gentle" = "Ultra-smooth, gentle";
+"Balanced" = "Balanced";
+"Best for most users" = "Best for most users";
+"Fast" = "Fast";
+"Quick & responsive" = "Quick & responsive";
+"Precise" = "Precise";
+"Pixel-perfect control" = "Pixel-perfect control";
+"Custom" = "Custom";
+"Your own settings" = "Your own settings";
+
+/* Fine tuning */
+"Fine Tuning" = "Fine Tuning";
+"Instant Stop" = "Instant Stop";
+"Stops where you left off" = "Stops where you left off";
+"Momentum" = "Momentum";
+"Coasts like a trackpad" = "Coasts like a trackpad";
+"Coast Duration" = "Coast Duration";
+"Very Long" = "Very Long";
+"Long" = "Long";
+"Medium" = "Medium";
+"Short" = "Short";
+"Scroll Distance" = "Scroll Distance";
+"Less" = "Less";
+"More" = "More";
+"Smoothness" = "Smoothness";
+"Very Smooth" = "Very Smooth";
+"Smooth" = "Smooth";
+"Normal" = "Normal";
+"Responsive" = "Responsive";
+
+/* Acceleration */
+"Acceleration" = "Acceleration";
+"Spin the wheel faster to scroll further per notch." = "Spin the wheel faster to scroll further per notch.";
+"Max Boost" = "Max Boost";
+"Subtle" = "Subtle";
+"Strong" = "Strong";
+"Learning your wheel — keep scrolling, spin it fast once." = "Learning your wheel — keep scrolling, spin it fast once.";
+"Calibrated to your fastest spin." = "Calibrated to your fastest spin.";
+"Recalibrate" = "Recalibrate";
+
+/* Per-app profiles */
+"Per-App Profiles" = "Per-App Profiles";
+"Customize scroll behavior for individual apps, or disable smooth scrolling entirely." = "Customize scroll behavior for individual apps, or disable smooth scrolling entirely.";
+"No per-app profiles — global settings apply everywhere." = "No per-app profiles — global settings apply everywhere.";
+"No apps to add" = "No apps to add";
+"Add App..." = "Add App...";
+"Disabled" = "Disabled";
+"Disable smooth scrolling for this app" = "Disable smooth scrolling for this app";
+"Preset:" = "Preset:";
+"Global" = "Global";
+"Speed" = "Speed";
+
+/* Modifier keys */
+"Modifier Keys" = "Modifier Keys";
+"Shift + Scroll" = "Shift + Scroll";
+"Scroll horizontally" = "Scroll horizontally";
+"Cmd + Scroll" = "Cmd + Scroll";
+"2x faster scrolling" = "2x faster scrolling";
+"Option + Scroll" = "Option + Scroll";
+"Precise / slow scrolling (0.3x)" = "Precise / slow scrolling (0.3x)";
+"Ctrl + Scroll" = "Ctrl + Scroll";
+"Smooth pinch zoom" = "Smooth pinch zoom";
+
+/* General */
+"General" = "General";
+"Launch at Login" = "Launch at Login";
+"Start SmoothScroll automatically when you log in" = "Start SmoothScroll automatically when you log in";
+"Trackpad Gestures" = "Trackpad Gestures";
+"Send scroll phases so apps bounce at edges like with a trackpad" = "Send scroll phases so apps bounce at edges like with a trackpad";
+
+/* Onboarding */
+"Back" = "Back";
+"Continue" = "Continue";
+"Get Started" = "Get Started";
+"Welcome to SmoothScroll" = "Welcome to SmoothScroll";
+"Transform your mouse wheel into a\nsmooth, fluid scrolling experience." = "Transform your mouse wheel into a\nsmooth, fluid scrolling experience.";
+"Tunable" = "Tunable";
+"Per-App" = "Per-App";
+"Choose Your Style" = "Choose Your Style";
+"Pick a scrolling preset. You can fine-tune it later." = "Pick a scrolling preset. You can fine-tune it later.";
+"You're All Set!" = "You're All Set!";
+"One More Step" = "One More Step";
+"SmoothScroll is ready. Find it in your menu bar." = "SmoothScroll is ready. Find it in your menu bar.";
+"SmoothScroll needs Accessibility access\nto intercept and smooth scroll events." = "SmoothScroll needs Accessibility access\nto intercept and smooth scroll events.";
+"Open Accessibility Settings" = "Open Accessibility Settings";
+"Accessibility permission granted" = "Accessibility permission granted";
+"Waiting for permission..." = "Waiting for permission...";
